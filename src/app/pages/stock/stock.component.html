@@ -6,7 +6,9 @@
       <a class="top-link" routerLink="/trending-stocks">Trending Stocks</a>
       <a class="top-link" routerLink="/ipo-list">IPO List</a>
       <a class="top-link" href="#watchlist" (click)="$event.preventDefault(); openPortfolio()" [class.active]="watchlistPanelOpen" [attr.aria-expanded]="watchlistPanelOpen">Portfolio ({{ watchlistStocks.length }})</a>
+      <a class="top-link" routerLink="/mutual-funds" routerLinkActive="active">MutualFunds</a>
       <a class="top-link" routerLink="/commodities">Commodities</a>
+      <a class="top-link" routerLink="/jobs">Jobs</a>
     </div>
     <div class="user-actions">
       <span class="welcome">Hello, <strong>{{ userName }}</strong></span>
@@ -205,7 +207,7 @@
               <button type="button" class="recent-announcements-toggle" (click)="toggleRecentAnnouncements()" [attr.aria-expanded]="recentAnnouncementsOpen" aria-label="Toggle recent announcements">
                 <span class="toggle-arrow" [class.open]="recentAnnouncementsOpen" aria-hidden="true">&#8250;</span>
               </button>
-              <h2>Recent Announcements <span>{{ companyName }}</span></h2>
+              <h2 role="button" tabindex="0" [attr.aria-expanded]="recentAnnouncementsOpen" (click)="toggleRecentAnnouncements()" (keydown.enter)="toggleRecentAnnouncements()" (keydown.space)="$event.preventDefault(); toggleRecentAnnouncements()">Recent Announcements <span>{{ companyName }}</span></h2>
             </div>
             @if (recentAnnouncementsOpen) {
               <div class="recent-announcements-content">
@@ -238,7 +240,7 @@
 
           @if (corporateSections.length) {
             <section class="corporate-actions">
-              <div class="corporate-heading"><button type="button" class="corporate-toggle" (click)="toggleCorporateActions()" [attr.aria-expanded]="corporateActionsOpen"><span class="toggle-arrow" [class.open]="corporateActionsOpen" aria-hidden="true">&#8250;</span></button><div><h2>Corporate Actions</h2></div></div>
+              <div class="corporate-heading"><button type="button" class="corporate-toggle" (click)="toggleCorporateActions()" [attr.aria-expanded]="corporateActionsOpen"><span class="toggle-arrow" [class.open]="corporateActionsOpen" aria-hidden="true">&#8250;</span></button><div><h2 role="button" tabindex="0" [attr.aria-expanded]="corporateActionsOpen" (click)="toggleCorporateActions()" (keydown.enter)="toggleCorporateActions()" (keydown.space)="$event.preventDefault(); toggleCorporateActions()">Corporate Actions</h2></div></div>
               @if (corporateActionsOpen) {
                 <div class="corporate-content">
                   @for (section of corporateSections; track section.key) {
@@ -251,7 +253,7 @@
 
           @if (peerCompanies.length) {
             <section class="peer-companies">
-              <div class="peer-companies-heading"><button type="button" class="peer-companies-toggle" (click)="togglePeerCompanies()" [attr.aria-expanded]="peerCompaniesOpen"><span class="toggle-arrow" [class.open]="peerCompaniesOpen" aria-hidden="true">&#8250;</span></button><div><h2>Similar Company List Compare with <span class="peer-stock-name">{{ companyName }}</span> <span class="peer-stock-price">{{ formatPrice(details.price || details.close) }}</span></h2></div></div>
+              <div class="peer-companies-heading"><button type="button" class="peer-companies-toggle" (click)="togglePeerCompanies()" [attr.aria-expanded]="peerCompaniesOpen"><span class="toggle-arrow" [class.open]="peerCompaniesOpen" aria-hidden="true">&#8250;</span></button><div><h2 role="button" tabindex="0" [attr.aria-expanded]="peerCompaniesOpen" (click)="togglePeerCompanies()" (keydown.enter)="togglePeerCompanies()" (keydown.space)="$event.preventDefault(); togglePeerCompanies()">Similar Company List Compare with <span class="peer-stock-name">{{ companyName }}</span> <span class="peer-stock-price">{{ formatPrice(details.price || details.close) }}</span></h2></div></div>
               @if (peerCompaniesOpen) {
                 <div class="peer-companies-content"><mat-card class="peer-companies-card"><div class="peer-table-wrap"><table class="peer-table"><thead><tr><th>Company</th><th>CMP</th><th>52-Week High / Low</th><th>P/E</th><th>EPS</th><th>Change</th><th>Market Cap</th></tr></thead><tbody>@for (peer of peerCompanies; track peer.symbol) { <tr><td><button type="button" class="peer-company-link" (click)="openPeerCompany(peer)">{{ peer.name }}</button></td><td>{{ formatPrice(peer.price) }}</td><td><span>{{ formatPrice(peer.weekHigh) }}</span><small class="peer-week-low">{{ formatPrice(peer.weekLow) }}</small></td><td>{{ formatPeerMetric(peer.pe) }}</td><td>{{ formatPeerMetric(peer.eps) }}</td><td [class.positive-text]="peer.percentChange !== null && peer.percentChange !== undefined && +peer.percentChange > 0" [class.negative-text]="peer.percentChange !== null && peer.percentChange !== undefined && +peer.percentChange < 0">{{ formatPercent(peer.percentChange) }}</td><td>{{ formatLakhCrore(peer.marketCap) }}</td></tr> }</tbody></table></div></mat-card></div>
               }
@@ -260,7 +262,7 @@
 
           @if (shareholdingSections.length) {
             <section class="shareholding-pattern">
-              <div class="shareholding-heading"><button type="button" class="shareholding-toggle" (click)="toggleShareholding()" [attr.aria-expanded]="shareholdingOpen"><span class="toggle-arrow" [class.open]="shareholdingOpen" aria-hidden="true">&#8250;</span></button><div><h2>Shareholding Pattern</h2></div></div>
+              <div class="shareholding-heading"><button type="button" class="shareholding-toggle" (click)="toggleShareholding()" [attr.aria-expanded]="shareholdingOpen"><span class="toggle-arrow" [class.open]="shareholdingOpen" aria-hidden="true">&#8250;</span></button><div><h2 role="button" tabindex="0" [attr.aria-expanded]="shareholdingOpen" (click)="toggleShareholding()" (keydown.enter)="toggleShareholding()" (keydown.space)="$event.preventDefault(); toggleShareholding()">Shareholding Pattern</h2></div></div>
               @if (shareholdingOpen) {
                 <div class="shareholding-content">
                   @for (section of shareholdingSections; track section.title) {

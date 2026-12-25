@@ -36,8 +36,13 @@ before starting the development server:
 
 ```powershell
 $env:X_API_KEY = "your-api-key"
+$env:JOBS_API_KEY = "your-jobs-api-key"
 npm start
 ```
+
+For local-only keys, `proxy.conf.js` also reads `.env.local` from the project
+root. Put `X_API_KEY=...` and `JOBS_API_KEY=...` in that file. Git ignores this
+file, so it stays on your machine and is not included in commits or deployments.
 
 ## Security
 
@@ -46,6 +51,9 @@ Angular development proxy is not a production backend; deploy a server-side
 proxy and store its key in a server environment variable or secrets manager.
 
 ## Vercel deployment
+
+Add both `X_API_KEY` and `JOBS_API_KEY` under Project Settings ? Environment Variables for Production (and Preview if needed), then redeploy. `JOBS_API_KEY` is used by the Jobs function. Keep both keys server-side.
+
 
 Add `X_API_KEY` under **Project Settings → Environment Variables** for the
 Production environment (and Preview if needed), then redeploy. The `api/`

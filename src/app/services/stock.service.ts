@@ -35,4 +35,8 @@ export class StockService {
   getCommodities(): Observable<unknown> {
     return this.http.get('/api/commodities');
   }
+
+  getJobs(): Observable<unknown> {
+    return this.http.get('/api/jobs', { params: { limit: '20' } });
+  }
 }

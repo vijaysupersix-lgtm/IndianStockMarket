@@ -6,7 +6,9 @@
       <a class="top-link" routerLink="/trending-stocks" routerLinkActive="active">Trending Stocks</a>
       <a class="top-link" routerLink="/ipo-list" routerLinkActive="active">IPO List</a>
       <a class="top-link" routerLink="/stock" [queryParams]="{ tab: 'portfolio' }" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Portfolio</a>
+      <a class="top-link" routerLink="/mutual-funds" routerLinkActive="active">MutualFunds</a>
       <a class="top-link" routerLink="/commodities" routerLinkActive="active">Commodities</a>
+      <a class="top-link" routerLink="/jobs" routerLinkActive="active">Jobs</a>
     </div>
     <div class="user-actions">
       <span class="welcome">Hello, <strong>{{ userName }}</strong></span>
@@ -30,7 +32,7 @@
             <button type="button" class="trend-section-toggle" (click)="toggleSection(section.title)" [attr.aria-expanded]="!!openSections[section.title]" [attr.aria-label]="'Toggle ' + section.title">
               <span class="trend-arrow" aria-hidden="true">{{ openSections[section.title] ? '←' : '→' }}</span>
             </button>
-            <h2>{{ section.title }}</h2>
+            <h2 role="button" tabindex="0" [attr.aria-expanded]="!!openSections[section.title]" (click)="toggleSection(section.title)" (keydown.enter)="toggleSection(section.title)" (keydown.space)="$event.preventDefault(); toggleSection(section.title)">{{ section.title }}</h2>
           </header>
           @if (openSections[section.title]) {
             <div class="stocks-grid">

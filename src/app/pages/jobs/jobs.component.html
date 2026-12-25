@@ -1,0 +1,63 @@
+<main class="jobs-page">
+  <nav class="topbar">
+    <a class="brand" routerLink="/stock"><div class="brand-mark">₹</div><div class="brand-copy"><span>Indian Stock Market</span><small>Designed by Vijay</small></div></a>
+    <div class="nav-links">
+      <a class="top-link" routerLink="/stock" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Stock Watch</a>
+      <a class="top-link" routerLink="/trending-stocks" routerLinkActive="active">Trending Stocks</a>
+      <a class="top-link" routerLink="/ipo-list" routerLinkActive="active">IPO List</a>
+      <a class="top-link" routerLink="/stock" [queryParams]="{ tab: 'portfolio' }" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Portfolio</a>
+      <a class="top-link" routerLink="/mutual-funds" routerLinkActive="active">MutualFunds</a>
+      <a class="top-link" routerLink="/commodities" routerLinkActive="active">Commodities</a>
+      <a class="top-link" routerLink="/jobs" routerLinkActive="active">Jobs</a>
+    </div>
+    <div class="user-actions">
+      <span class="welcome">Hello, <strong>{{ userName }}</strong></span>
+      <button type="button" class="logout-button" (click)="logout()">Log out</button>
+    </div>
+  </nav>
+
+  <section class="content">
+    <header class="jobs-page-header">
+      <div>
+        <h1>Explore current job opportunities</h1>
+      </div>
+    </header>
+
+    @if (loading) {
+      <div class="state"><mat-spinner diameter="44"></mat-spinner><p>Loading jobs...</p></div>
+    } @else if (error) {
+      <div class="state error"><span class="state-symbol">!</span><p>{{ error }}</p></div>
+    } @else if (jobs.length) {
+      <div class="jobs-list">
+        @for (job of jobs; track $index) {
+          <article class="job-card" [class.expanded]="expandedJobs.has($index)">
+            <button type="button" class="job-card-toggle" [attr.aria-expanded]="expandedJobs.has($index)" [attr.aria-controls]="'job-details-' + $index" (click)="toggleJob($index)">
+              <span class="job-card-summary">
+                <strong>{{ title(job) }}</strong>
+                @if (value(job, 'company')) { <span>{{ value(job, 'company') }}</span> }
+              </span>
+              @if (value(job, 'posted_date')) { <time class="job-posted">{{ value(job, 'posted_date') }}</time> }
+              <span class="job-arrow" aria-hidden="true">&#8250;</span>
+            </button>
+            @if (expandedJobs.has($index)) {
+              <div class="job-details" [id]="'job-details-' + $index">
+                @if (value(job, 'job_title') && value(job, 'job_title') !== title(job)) { <p class="job-role">{{ value(job, 'job_title') }}</p> }
+                <div class="job-tags">
+                  @if (value(job, 'job_type')) { <span>{{ value(job, 'job_type') }}</span> }
+                  @if (value(job, 'location')) { <span>{{ value(job, 'location') }}</span> }
+                  @if (value(job, 'experience')) { <span>{{ value(job, 'experience') }}</span> }
+                </div>
+                @if (value(job, 'about_company')) { <section class="job-description-block"><h3>About company</h3><p>{{ value(job, 'about_company') }}</p></section> }
+                @if (value(job, 'job_description')) { <section class="job-description-block"><h3>Job description</h3><p>{{ value(job, 'job_description') }}</p></section> }
+                @if (value(job, 'education_and_skills')) { <section class="job-description-block"><h3>Education and skills</h3><p>{{ value(job, 'education_and_skills') }}</p></section> }
+                @if (applyLink(job); as link) { <a class="job-apply-link" [href]="link" target="_blank" rel="noopener noreferrer">Apply for this job</a> }
+              </div>
+            }
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="state"><p>No job listings are available right now.</p></div>
+    }
+  </section>
+</main>
