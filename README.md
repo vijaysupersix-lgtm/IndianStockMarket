@@ -45,6 +45,13 @@ A live API key must not be exposed in a production browser bundle. The local
 Angular development proxy is not a production backend; deploy a server-side
 proxy and store its key in a server environment variable or secrets manager.
 
+## Vercel deployment
+
+Add `X_API_KEY` under **Project Settings → Environment Variables** for the
+Production environment (and Preview if needed), then redeploy. The `api/`
+functions forward requests to the stock API without exposing the key to browser
+code. `vercel.json` configures the Angular client-side route fallback.
+
 ## Build
 
 ```powershell
