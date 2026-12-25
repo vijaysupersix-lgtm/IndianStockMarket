@@ -829,6 +829,13 @@ export class StockComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    const searchName = this.route.snapshot.queryParamMap.get('search');
+    if (searchName) {
+      this.stockForm.controls.name.setValue(searchName);
+      this.search();
+      return;
+    }
+
     if (this.route.snapshot.queryParamMap.get('tab') === 'portfolio') {
       this.toggleWatchlistPanel();
     }

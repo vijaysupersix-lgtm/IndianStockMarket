@@ -38,19 +38,24 @@
                 <mat-card class="stock-card">
                   <div class="stock-card-top">
                     <div class="stock-name">
-                      <strong>{{ name(item) }}</strong>
+                      <a class="stock-name-link" [routerLink]="['/stock']" [queryParams]="{ search: searchTerm(item) }"><strong>{{ name(item) }}</strong></a>
                       <span>{{ symbol(item) }}</span>
                     </div>
                     <span class="change" [class.negative]="isNegative(item)">{{ change(item) }}</span>
+                    <button type="button" class="stock-expand-toggle" (click)="toggleItem(itemKey(item, section.title, $index))" [attr.aria-expanded]="!!openItems[itemKey(item, section.title, $index)]" [attr.aria-label]="'Toggle details for ' + name(item)">
+                      <span class="stock-expand-arrow" [class.open]="openItems[itemKey(item, section.title, $index)]" aria-hidden="true">&#8250;</span>
+                    </button>
                   </div>
-                  <div class="stock-metrics">
-                    <div><span>Today Low</span><strong>{{ metricPrice(item, ['low', 'dayLow', 'todayLow', 'low_price']) }}</strong></div>
-                    <div><span>Today High</span><strong>{{ metricPrice(item, ['high', 'dayHigh', 'todayHigh', 'high_price']) }}</strong></div>
-                    <div><span>52-Week Low</span><strong>{{ metricPrice(item, ['year_low', 'ylow', 'yearLow', 'week52Low', 'fiftyTwoWeekLow']) }}</strong></div>
-                    <div><span>52-Week High</span><strong>{{ metricPrice(item, ['year_high', 'yhigh', 'yearHigh', 'week52High', 'fiftyTwoWeekHigh']) }}</strong></div>
-                    <div><span>CMP</span><strong>{{ price(item) }}</strong></div>
-                    <div><span>Overall Rating</span><strong class="rating">{{ rating(item) }}</strong></div>
-                  </div>
+                  @if (openItems[itemKey(item, section.title, $index)]) {
+                    <div class="stock-metrics">
+                      <div><span>Today Low</span><strong>{{ metricPrice(item, ['low', 'dayLow', 'todayLow', 'low_price']) }}</strong></div>
+                      <div><span>Today High</span><strong>{{ metricPrice(item, ['high', 'dayHigh', 'todayHigh', 'high_price']) }}</strong></div>
+                      <div><span>52-Week Low</span><strong>{{ metricPrice(item, ['year_low', 'ylow', 'yearLow', 'week52Low', 'fiftyTwoWeekLow']) }}</strong></div>
+                      <div><span>52-Week High</span><strong>{{ metricPrice(item, ['year_high', 'yhigh', 'yearHigh', 'week52High', 'fiftyTwoWeekHigh']) }}</strong></div>
+                      <div><span>CMP</span><strong>{{ price(item) }}</strong></div>
+                      <div><span>Overall Rating</span><strong class="rating">{{ rating(item) }}</strong></div>
+                    </div>
+                  }
                 </mat-card>
               }
             </div>

@@ -54,3 +54,4 @@
 
 
 @include page-shell.stable-page-shell();
+.stock-name-link{color:var(--navy);text-decoration:none}.stock-name-link:hover{color:var(--blue);text-decoration:underline;text-underline-offset:2px}.stock-card-top{align-items:center}.stock-expand-toggle{box-sizing:border-box;width:36px;height:36px;display:grid;place-items:center;flex:0 0 36px;border:0;border-radius:8px;background:#edf4ff;color:var(--blue);cursor:pointer}.stock-expand-toggle:hover{background:#dfeaff}.stock-expand-arrow{display:inline-block;font-size:26px;line-height:1;transition:transform .18s}.stock-expand-arrow.open{transform:rotate(90deg)}.stock-metrics{padding-top:14px;border-top:1px solid #edf1f6}

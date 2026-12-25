@@ -27,6 +27,7 @@ export class TrendingStocksComponent implements OnInit {
   error = '';
   sections: TrendingSection[] = [];
   openSections: Record<string, boolean> = {};
+  openItems: Record<string, boolean> = {};
 
   readonly userName = this.auth.userName ?? 'User';
 
@@ -77,6 +78,18 @@ export class TrendingStocksComponent implements OnInit {
 
   name(item: any): string {
     return item?.company_name || item?.companyName || item?.name || item?.ticker || item?.ticker_id || item?.tickerId || item?.symbol || 'Stock';
+  }
+
+  searchTerm(item: any): string {
+    return item?.companyName || item?.company_name || item?.name || item?.tickerId || item?.ticker_id || item?.symbol || item?.ticker || '';
+  }
+
+  itemKey(item: any, sectionTitle: string, index: number): string {
+    return `${sectionTitle}:${this.searchTerm(item) || index}`;
+  }
+
+  toggleItem(key: string): void {
+    this.openItems[key] = !this.openItems[key];
   }
 
   symbol(item: any): string {
