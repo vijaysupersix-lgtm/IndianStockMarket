@@ -1,3 +1,5 @@
+@use '../../shared/page-shell' as page-shell;
+
 .trending-page { min-height: 100vh; background: linear-gradient(180deg, #edf3fa 0, #f7f9fc 320px); }
 .content { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 26px 0 64px; }
 .page-header { margin-bottom: 28px; }
@@ -49,3 +51,6 @@
 @media (max-width: 760px) { .content { width: min(100% - 28px, 1120px); padding-top: 28px; } .page-header h1 { font-size: 36px; } .stocks-grid { grid-template-columns: 1fr 1fr; } .topbar { height: auto; min-height: 76px; } .nav-links { flex-wrap: wrap; gap: 12px; } }
 @media (max-width: 480px) { .stocks-grid { grid-template-columns: 1fr; } }
 @media(max-width:1000px){.topbar{grid-template-columns:1fr;justify-items:center;height:auto;min-height:76px;padding-top:12px;padding-bottom:12px;gap:8px}.nav-links{flex-wrap:wrap;white-space:normal}.nav-trailing{display:none}.user-actions{min-width:0;justify-self:center}.welcome{display:inline}}
+
+
+@include page-shell.stable-page-shell();

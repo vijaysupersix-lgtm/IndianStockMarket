@@ -26,8 +26,16 @@ module.exports = {
     ...proxyOptions,
     pathRewrite: { '^/api/corporate-actions': '/corporate_actions' }
   },
+  '/api/recent-announcements': {
+    ...proxyOptions,
+    pathRewrite: { '^/api/recent-announcements': '/recent_announcements' }
+  },
   '/api/ipo': {
     ...proxyOptions,
     pathRewrite: { '^/api/ipo': '/ipo' }
+  },
+  '/api/commodities': {
+    ...proxyOptions,
+    pathRewrite: { '^/api/commodities': '/commodities' }
   }
 };

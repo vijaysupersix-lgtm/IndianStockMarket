@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
@@ -10,12 +10,12 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AuthService } from '../../services/auth.service';
 import { StockService } from '../../services/stock.service';
-import { WatchlistService, WatchlistStock } from '../../services/watchlist.service';
+import { Portfolio, WatchlistService, WatchlistStock } from '../../services/watchlist.service';
 
 @Component({
   selector: 'app-stock',
   standalone: true,
-  imports: [ReactiveFormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule, RouterLink],
+  imports: [FormsModule, ReactiveFormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule, RouterLink],
   templateUrl: './stock.component.html',
   styleUrl: './stock.component.scss'
 })
@@ -34,6 +34,11 @@ export class StockComponent implements OnInit {
   corporateActions: any = null;
   corporateActionsLoading = false;
   corporateActionsOpen = false;
+  recentAnnouncements: unknown = null;
+  recentAnnouncementsLoading = false;
+  recentAnnouncementsError = '';
+  recentAnnouncementsOpen = false;
+  private recentAnnouncementsLoadedFor = '';
   stockDetailsOpen = true;
   watchlistPanelOpen = false;
   showPurchaseForm = false;
@@ -41,6 +46,11 @@ export class StockComponent implements OnInit {
   peerCompaniesOpen = false;
   shareholdingOpen = false;
   watchlistTableOpen = true;
+  showNewPortfolioForm = false;
+  newPortfolioName = '';
+  portfolioNameMode: 'create' | 'rename' = 'create';
+  portfolioError = '';
+  purchasePortfolioId = '';
 
   stockForm = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.minLength(2)]]
@@ -87,6 +97,9 @@ export class StockComponent implements OnInit {
     this.error = '';
     this.stock = null;
     this.corporateActions = null;
+    this.recentAnnouncements = null;
+    this.recentAnnouncementsError = '';
+    this.recentAnnouncementsLoadedFor = '';
     this.corporateActionsOpen = false; // Reset corporate actions accordion
     this.stockDetailsOpen = true;
     this.peerCompaniesOpen = false;
@@ -120,6 +133,93 @@ export class StockComponent implements OnInit {
         this.corporateActions = null;
       }
     });
+  }
+
+  private loadRecentAnnouncements(stockName: string): void {
+    this.recentAnnouncementsLoading = true;
+    this.recentAnnouncementsError = '';
+    this.recentAnnouncementsLoadedFor = stockName;
+    this.stockService.getRecentAnnouncements(stockName).pipe(finalize(() => this.recentAnnouncementsLoading = false)).subscribe({
+      next: (response) => this.recentAnnouncements = response,
+      error: (err) => {
+        this.recentAnnouncements = null;
+        this.recentAnnouncementsLoadedFor = '';
+        const status = Number(err?.status);
+        const detail = typeof err?.error === 'string'
+          ? err.error
+          : err?.error?.detail ?? err?.error?.message ?? err?.error?.error;
+        this.recentAnnouncementsError = detail
+          ? `Recent announcements request failed${status ? ` (HTTP ${status})` : ''}: ${String(detail)}`
+          : status
+            ? `Recent announcements request failed (HTTP ${status}).`
+            : 'Unable to reach the announcements API. Check the local proxy and API key.';
+      }
+    });
+  }
+
+  get recentAnnouncementItems(): Record<string, unknown>[] {
+    return this.collectAnnouncementItems(this.recentAnnouncements).slice(0, 10);
+  }
+
+  private collectAnnouncementItems(value: unknown): Record<string, unknown>[] {
+    if (Array.isArray(value)) {
+      return value.map((item) => {
+        if (item && typeof item === 'object' && !Array.isArray(item)) return item as Record<string, unknown>;
+        return { announcement: item };
+      });
+    }
+
+    if (!value || typeof value !== 'object') return [];
+    const record = value as Record<string, unknown>;
+    const headers = record['header'];
+    const rows = record['data'];
+    if (Array.isArray(headers) && Array.isArray(rows)) {
+      return rows.map((row) => Array.isArray(row)
+        ? Object.fromEntries(headers.map((header, index) => [String(header), row[index]]))
+        : (row && typeof row === 'object' ? row as Record<string, unknown> : { announcement: row })
+      );
+    }
+
+    const nestedValues = Object.values(record).filter((item) => item !== null && typeof item === 'object');
+    if (nestedValues.length) return nestedValues.flatMap((item) => this.collectAnnouncementItems(item));
+    return Object.keys(record).length ? [record] : [];
+  }
+
+  announcementTitle(item: Record<string, unknown>, index: number): string {
+    const title = this.announcementField(item, ['title', 'headline', 'subject', 'announcement', 'description']);
+    return title === undefined || title === null || title === '' ? `Announcement ${index + 1}` : String(title);
+  }
+
+  announcementDate(item: Record<string, unknown>): string {
+    const value = this.announcementField(item, [
+      'date', 'announcement_date', 'announcementDate', 'submission_date', 'published_at',
+      'publishedAt', 'broadcast_date', 'broadcastDate', 'created_at', 'createdAt', 'timestamp'
+    ]);
+    return value === undefined || value === null || value === '' ? 'Date unavailable' : String(value);
+  }
+
+  announcementLink(item: Record<string, unknown>): string {
+    const value = this.announcementField(item, [
+      'link', 'url', 'announcement_url', 'announcementUrl', 'attachment_url', 'attachmentUrl',
+      'document_url', 'documentUrl', 'pdf_url', 'pdfUrl', 'details_url', 'detailsUrl'
+    ]);
+    return value === undefined || value === null ? '' : String(value);
+  }
+
+  private announcementField(item: Record<string, unknown>, names: string[]): unknown {
+    const normalizedNames = new Set(names.map((name) => name.toLowerCase().replace(/[^a-z0-9]/g, '')));
+    const match = Object.entries(item).find(([key]) => normalizedNames.has(key.toLowerCase().replace(/[^a-z0-9]/g, '')));
+    return match?.[1];
+  }
+
+  toggleRecentAnnouncements(): void {
+    this.recentAnnouncementsOpen = !this.recentAnnouncementsOpen;
+    if (!this.recentAnnouncementsOpen || !this.stock) return;
+
+    const stockName = this.stock?.companyName || this.details?.tickerId || this.stockForm.controls.name.value.trim();
+    if (!this.recentAnnouncementsLoading && this.recentAnnouncementsLoadedFor !== stockName) {
+      this.loadRecentAnnouncements(stockName);
+    }
   }
 
   get details(): any {
@@ -187,7 +287,7 @@ export class StockComponent implements OnInit {
       .filter((section) => section.data.length);
   }
 
-  private formatCorporateTitle(key: string): string {
+  formatCorporateTitle(key: string): string {
     return key.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
   }
 
@@ -208,6 +308,74 @@ export class StockComponent implements OnInit {
     return this.watchlist.stocks;
   }
 
+  get portfolios(): Portfolio[] {
+    return this.watchlist.portfolios;
+  }
+
+  get activePortfolioId(): string {
+    return this.watchlist.activePortfolioId;
+  }
+
+  get activePortfolioName(): string {
+    return this.watchlist.activePortfolio.name;
+  }
+
+  get purchasePortfolioName(): string {
+    return this.portfolios.find((portfolio) => portfolio.id === this.purchasePortfolioId)?.name ?? this.activePortfolioName;
+  }
+
+  isStockInPurchasePortfolio(): boolean {
+    return this.watchlist.containsInPortfolio(this.currentStockKey, this.purchasePortfolioId);
+  }
+
+  selectPortfolio(id: string): void {
+    this.watchlist.selectPortfolio(id);
+    this.portfolioError = '';
+    this.showNewPortfolioForm = false;
+    this.showPurchaseForm = false;
+    this.watchlistTableOpen = true;
+  }
+
+  toggleNewPortfolioForm(): void {
+    this.showNewPortfolioForm = !this.showNewPortfolioForm;
+    this.portfolioNameMode = 'create';
+    this.newPortfolioName = '';
+    this.portfolioError = '';
+  }
+
+  renameActivePortfolio(): void {
+    this.showNewPortfolioForm = true;
+    this.portfolioNameMode = 'rename';
+    this.newPortfolioName = this.activePortfolioName;
+    this.portfolioError = '';
+  }
+
+  createPortfolio(): void {
+    if (!this.newPortfolioName.trim()) {
+      this.portfolioError = 'Enter a name for the new portfolio.';
+      return;
+    }
+
+    if (this.portfolioNameMode === 'rename') {
+      if (!this.watchlist.renamePortfolio(this.activePortfolioId, this.newPortfolioName)) {
+        this.portfolioError = 'A portfolio with that name already exists.';
+        return;
+      }
+    } else {
+      const created = this.watchlist.createPortfolio(this.newPortfolioName);
+      if (!created) {
+        this.portfolioError = 'A portfolio with that name already exists.';
+        return;
+      }
+    }
+
+    this.newPortfolioName = '';
+    this.portfolioError = '';
+    this.showNewPortfolioForm = false;
+    this.watchlistTableOpen = true;
+    this.showPurchaseForm = false;
+  }
+
   get currentStockKey(): string {
     return (this.details?.tickerId || this.stock?.tickerId || this.companyName).trim().toLowerCase();
   }
@@ -218,13 +386,26 @@ export class StockComponent implements OnInit {
 
   toggleWatchlist(): void {
     if (!this.stock) return;
-    const saved = this.watchlist.stocks.find((item) => item.key === this.currentStockKey);
+    this.purchasePortfolioId = this.activePortfolioId;
+    const saved = this.watchlist.stocksForPortfolio(this.purchasePortfolioId)
+      .find((item) => item.key === this.currentStockKey);
     this.purchaseForm.setValue({
       purchasePrice: saved?.purchasePrice ?? '',
       purchaseDate: saved?.purchaseDate ?? this.todayDate(),
       quantity: saved?.quantity ?? ''
     });
     this.showPurchaseForm = true;
+  }
+
+  selectPurchasePortfolio(portfolioId: string): void {
+    this.purchasePortfolioId = portfolioId;
+    const saved = this.watchlist.stocksForPortfolio(portfolioId)
+      .find((item) => item.key === this.currentStockKey);
+    this.purchaseForm.setValue({
+      purchasePrice: saved?.purchasePrice ?? '',
+      purchaseDate: saved?.purchaseDate ?? this.todayDate(),
+      quantity: saved?.quantity ?? ''
+    });
   }
 
   saveWatchlistPurchase(): void {
@@ -251,7 +432,7 @@ export class StockComponent implements OnInit {
       bookValue: this.metricValue('persharedata', /^book value per share - most recent quarter/i),
       roe: this.metricValue('mgmtEffectiveness', /^return on average equity - trailing 12 month/i),
       metricsLoaded: true
-    });
+    }, this.purchasePortfolioId || this.activePortfolioId);
     this.showPurchaseForm = false;
   }
 
@@ -374,7 +555,8 @@ export class StockComponent implements OnInit {
   }
 
   private refreshMissingWatchlistData(): void {
-    for (const saved of this.watchlistStocks) {
+    const portfolioId = this.activePortfolioId;
+    for (const saved of this.watchlist.stocksForPortfolio(portfolioId)) {
       this.stockService.getStock(saved.searchTerm).subscribe({
         next: (response: any) => {
           const details = response?.stockDetailsReusableData
@@ -399,9 +581,9 @@ export class StockComponent implements OnInit {
             bookValue: metricValue('persharedata', /^book value per share - most recent quarter/i) || saved.bookValue || '',
             roe: metricValue('mgmtEffectiveness', /^return on average equity - trailing 12 month/i) || saved.roe || '',
             metricsLoaded: true
-          });
+          }, portfolioId);
         },
-        error: () => this.watchlist.update({ ...saved, metricsLoaded: true })
+        error: () => this.watchlist.update({ ...saved, metricsLoaded: true }, portfolioId)
       });
     }
   }

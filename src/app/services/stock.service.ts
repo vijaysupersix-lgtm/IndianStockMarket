@@ -22,7 +22,17 @@ export class StockService {
     });
   }
 
+  getRecentAnnouncements(stockName: string): Observable<unknown> {
+    return this.http.get('/api/recent-announcements', {
+      params: { stock_name: stockName }
+    });
+  }
+
   getIpoList(): Observable<unknown> {
     return this.http.get('/api/ipo');
+  }
+
+  getCommodities(): Observable<unknown> {
+    return this.http.get('/api/commodities');
   }
 }

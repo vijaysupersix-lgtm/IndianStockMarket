@@ -1,15 +1,16 @@
 <main class="stock-page">
   <nav class="topbar">
-    <div class="brand"><div class="brand-mark">₹</div><span>Indian Stock Market</span></div>
+    <div class="brand"><div class="brand-mark">₹</div><div class="brand-copy"><span>Indian Stock Market</span><small>Designed by Vijay</small></div></div>
     <div class="nav-links">
       <a class="top-link" routerLink="/stock" (click)="showStockWatch()" [class.active]="!watchlistPanelOpen">Stock Watch</a>
       <a class="top-link" routerLink="/trending-stocks">Trending Stocks</a>
       <a class="top-link" routerLink="/ipo-list">IPO List</a>
       <a class="top-link" href="#watchlist" (click)="$event.preventDefault(); openPortfolio()" [class.active]="watchlistPanelOpen" [attr.aria-expanded]="watchlistPanelOpen">Portfolio ({{ watchlistStocks.length }})</a>
+      <a class="top-link" routerLink="/commodities">Commodities</a>
     </div>
     <div class="user-actions">
       <span class="welcome">Hello, <strong>{{ userName }}</strong></span>
-      <button mat-icon-button aria-label="Log out" (click)="logout()"><span aria-hidden="true">↪</span></button>
+      <button type="button" class="logout-button" (click)="logout()">Log out</button>
     </div>
   </nav>
 
@@ -38,6 +39,35 @@
 
     @if (watchlistPanelOpen) {
       <section class="watchlist-section" id="watchlist">
+        <div class="portfolio-toolbar">
+          <label class="portfolio-select">
+            <span>Active portfolio</span>
+            <select [value]="activePortfolioId" (change)="selectPortfolio($any($event.target).value)" aria-label="Select portfolio">
+              @for (portfolio of portfolios; track portfolio.id) {
+                <option [value]="portfolio.id">{{ portfolio.name }} ({{ portfolio.stocks.length }})</option>
+              }
+            </select>
+          </label>
+          <div class="portfolio-actions">
+            <button type="button" class="portfolio-add-button" (click)="toggleNewPortfolioForm()">+ Add portfolio</button>
+            <button type="button" class="portfolio-rename-button" (click)="renameActivePortfolio()">Rename</button>
+          </div>
+        </div>
+
+        @if (showNewPortfolioForm) {
+          <form class="new-portfolio-form" (ngSubmit)="createPortfolio()">
+            <mat-form-field appearance="outline">
+              <mat-label>{{ portfolioNameMode === 'create' ? 'Portfolio name' : 'New portfolio name' }}</mat-label>
+              <input matInput type="text" maxlength="40" [(ngModel)]="newPortfolioName" [ngModelOptions]="{ standalone: true }" />
+            </mat-form-field>
+            <button mat-flat-button color="primary" type="submit">{{ portfolioNameMode === 'create' ? 'Create portfolio' : 'Save name' }}</button>
+            <button mat-button type="button" (click)="toggleNewPortfolioForm()">Cancel</button>
+          </form>
+        }
+        @if (portfolioError) {
+          <p class="portfolio-error" role="alert">{{ portfolioError }}</p>
+        }
+
         @if (watchlistStocks.length) {
           <div class="portfolio-summary">
             <article class="portfolio-summary-card"><span>Current Market Value</span><strong>{{ formatPrice(portfolioCurrentValue) }}</strong></article>
@@ -135,8 +165,16 @@
 
           @if (showPurchaseForm) {
             <mat-card class="purchase-form-card">
-              <h3>{{ isInWatchlist() ? 'Edit portfolio purchase details' : 'Add to Portfolio' }}</h3>
+              <h3>{{ isStockInPurchasePortfolio() ? 'Edit purchase details in ' + purchasePortfolioName : 'Add to ' + purchasePortfolioName }}</h3>
               <form [formGroup]="purchaseForm" (ngSubmit)="saveWatchlistPurchase()">
+                <label class="purchase-portfolio-select">
+                  <span>Save this stock in</span>
+                  <select [value]="purchasePortfolioId" (change)="selectPurchasePortfolio($any($event.target).value)">
+                    @for (portfolio of portfolios; track portfolio.id) {
+                      <option [value]="portfolio.id">{{ portfolio.name }}</option>
+                    }
+                  </select>
+                </label>
                 <mat-form-field appearance="outline">
                   <mat-label>Buy price (₹)</mat-label>
                   <input matInput type="number" min="0.01" step="0.01" formControlName="purchasePrice" />
@@ -161,6 +199,42 @@
               </form>
             </mat-card>
           }
+
+          <section class="recent-announcements">
+            <div class="recent-announcements-heading">
+              <button type="button" class="recent-announcements-toggle" (click)="toggleRecentAnnouncements()" [attr.aria-expanded]="recentAnnouncementsOpen" aria-label="Toggle recent announcements">
+                <span class="toggle-arrow" [class.open]="recentAnnouncementsOpen" aria-hidden="true">&#8250;</span>
+              </button>
+              <h2>Recent Announcements <span>{{ companyName }}</span></h2>
+            </div>
+            @if (recentAnnouncementsOpen) {
+              <div class="recent-announcements-content">
+                @if (recentAnnouncementsLoading) {
+                  <div class="corporate-loading"><mat-spinner diameter="32"></mat-spinner><span>Loading announcements...</span></div>
+                } @else if (recentAnnouncementsError) {
+                  <p class="announcement-message error">{{ recentAnnouncementsError }}</p>
+                } @else if (recentAnnouncementItems.length) {
+                  <div class="announcement-list">
+                    @for (announcement of recentAnnouncementItems; track $index) {
+                      <article class="announcement-card">
+                        <h3>{{ announcementTitle(announcement, $index) }}</h3>
+                        <div class="announcement-details">
+                          <span class="announcement-date">{{ announcementDate(announcement) }}</span>
+                          @if (announcementLink(announcement); as link) {
+                            <a class="announcement-url" [href]="link" target="_blank" rel="noopener noreferrer">{{ link }}</a>
+                          } @else {
+                            <span class="announcement-url unavailable">Link unavailable</span>
+                          }
+                        </div>
+                      </article>
+                    }
+                  </div>
+                } @else {
+                  <p class="announcement-message">No recent announcements found for {{ companyName }}.</p>
+                }
+              </div>
+            }
+          </section>
 
           @if (corporateSections.length) {
             <section class="corporate-actions">

@@ -19,37 +19,145 @@ export interface WatchlistStock {
   metricsLoaded?: boolean;
 }
 
+export interface Portfolio {
+  id: string;
+  name: string;
+  stocks: WatchlistStock[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class WatchlistService {
-  private readonly storageKey = 'ism-watchlist';
+  private readonly portfoliosStorageKey = 'ism-portfolios';
+  private readonly activePortfolioStorageKey = 'ism-active-portfolio';
+  private readonly legacyWatchlistStorageKey = 'ism-watchlist';
+
+  get portfolios(): Portfolio[] {
+    try {
+      const saved = localStorage.getItem(this.portfoliosStorageKey);
+      if (saved) {
+        const parsed = JSON.parse(saved) as unknown;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed as Portfolio[];
+        }
+      }
+
+      const legacyStocks = this.readLegacyStocks();
+      const initialPortfolio: Portfolio = {
+        id: 'portfolio-default',
+        name: 'My Portfolio',
+        stocks: legacyStocks
+      };
+      this.savePortfolios([initialPortfolio]);
+      this.selectPortfolio(initialPortfolio.id);
+      return [initialPortfolio];
+    } catch {
+      return [{ id: 'portfolio-default', name: 'My Portfolio', stocks: [] }];
+    }
+  }
+
+  get activePortfolioId(): string {
+    const portfolios = this.portfolios;
+    const savedId = localStorage.getItem(this.activePortfolioStorageKey);
+    const active = portfolios.find((portfolio) => portfolio.id === savedId) ?? portfolios[0];
+    if (active && active.id !== savedId) {
+      localStorage.setItem(this.activePortfolioStorageKey, active.id);
+    }
+    return active?.id ?? 'portfolio-default';
+  }
 
   get stocks(): WatchlistStock[] {
+    return this.activePortfolio.stocks;
+  }
+
+  get activePortfolio(): Portfolio {
+    const portfolios = this.portfolios;
+    return portfolios.find((portfolio) => portfolio.id === this.activePortfolioId) ?? portfolios[0];
+  }
+
+  contains(key: string): boolean {
+    return this.containsInPortfolio(key, this.activePortfolioId);
+  }
+
+  stocksForPortfolio(id: string): WatchlistStock[] {
+    return this.portfolios.find((portfolio) => portfolio.id === id)?.stocks ?? [];
+  }
+
+  containsInPortfolio(key: string, id: string): boolean {
+    return this.stocksForPortfolio(id).some((stock) => stock.key === key);
+  }
+
+  selectPortfolio(id: string): void {
+    if (this.portfolios.some((portfolio) => portfolio.id === id)) {
+      localStorage.setItem(this.activePortfolioStorageKey, id);
+    }
+  }
+
+  createPortfolio(name: string): Portfolio | null {
+    const normalizedName = name.trim();
+    if (!normalizedName || this.portfolios.some((portfolio) => portfolio.name.toLowerCase() === normalizedName.toLowerCase())) {
+      return null;
+    }
+
+    const portfolio: Portfolio = {
+      id: `portfolio-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      name: normalizedName,
+      stocks: []
+    };
+    this.savePortfolios([...this.portfolios, portfolio]);
+    this.selectPortfolio(portfolio.id);
+    return portfolio;
+  }
+
+  renamePortfolio(id: string, name: string): boolean {
+    const normalizedName = name.trim();
+    const portfolios = this.portfolios;
+    if (!normalizedName || portfolios.some((portfolio) =>
+      portfolio.id !== id && portfolio.name.toLowerCase() === normalizedName.toLowerCase()
+    )) {
+      return false;
+    }
+
+    let renamed = false;
+    this.savePortfolios(portfolios.map((portfolio) => {
+      if (portfolio.id !== id) return portfolio;
+      renamed = true;
+      return { ...portfolio, name: normalizedName };
+    }));
+    return renamed;
+  }
+
+  add(stock: WatchlistStock, portfolioId = this.activePortfolioId): void {
+    const stocks = this.stocksForPortfolio(portfolioId).filter((item) => item.key !== stock.key);
+    this.updatePortfolio(portfolioId, [stock, ...stocks]);
+  }
+
+  remove(key: string, portfolioId = this.activePortfolioId): void {
+    this.updatePortfolio(portfolioId, this.stocksForPortfolio(portfolioId).filter((stock) => stock.key !== key));
+  }
+
+  update(stock: WatchlistStock, portfolioId = this.activePortfolioId): void {
+    this.updatePortfolio(portfolioId, this.stocksForPortfolio(portfolioId).map((item) =>
+      item.key === stock.key ? { ...item, ...stock } : item
+    ));
+  }
+
+  private updatePortfolio(id: string, stocks: WatchlistStock[]): void {
+    this.savePortfolios(this.portfolios.map((portfolio) =>
+      portfolio.id === id ? { ...portfolio, stocks } : portfolio
+    ));
+  }
+
+  private readLegacyStocks(): WatchlistStock[] {
     try {
-      const saved = localStorage.getItem(this.storageKey);
-      return saved ? JSON.parse(saved) as WatchlistStock[] : [];
+      const saved = localStorage.getItem(this.legacyWatchlistStorageKey);
+      const parsed = saved ? JSON.parse(saved) as unknown : [];
+      return Array.isArray(parsed) ? parsed as WatchlistStock[] : [];
     } catch {
       return [];
     }
   }
 
-  contains(key: string): boolean {
-    return this.stocks.some((stock) => stock.key === key);
-  }
-
-  add(stock: WatchlistStock): void {
-    const stocks = this.stocks.filter((item) => item.key !== stock.key);
-    this.save([stock, ...stocks]);
-  }
-
-  remove(key: string): void {
-    this.save(this.stocks.filter((stock) => stock.key !== key));
-  }
-
-  update(stock: WatchlistStock): void {
-    this.save(this.stocks.map((item) => item.key === stock.key ? { ...item, ...stock } : item));
-  }
-
-  private save(stocks: WatchlistStock[]): void {
-    localStorage.setItem(this.storageKey, JSON.stringify(stocks));
+  private savePortfolios(portfolios: Portfolio[]): void {
+    localStorage.setItem(this.portfoliosStorageKey, JSON.stringify(portfolios));
   }
 }

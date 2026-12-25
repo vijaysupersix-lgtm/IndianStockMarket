@@ -1,11 +1,12 @@
 <main class="ipo-page">
   <nav class="topbar">
-    <a class="brand" routerLink="/stock"><div class="brand-mark">₹</div><span>Indian Stock Market</span></a>
+    <a class="brand" routerLink="/stock"><div class="brand-mark">₹</div><div class="brand-copy"><span>Indian Stock Market</span><small>Designed by Vijay</small></div></a>
     <div class="nav-links">
       <a class="top-link" routerLink="/stock" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Stock Watch</a>
       <a class="top-link" routerLink="/trending-stocks" routerLinkActive="active">Trending Stocks</a>
       <a class="top-link" routerLink="/ipo-list" routerLinkActive="active">IPO List</a>
       <a class="top-link" routerLink="/stock" [queryParams]="{ tab: 'portfolio' }" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Portfolio</a>
+      <a class="top-link" routerLink="/commodities" routerLinkActive="active">Commodities</a>
     </div>
     <div class="user-actions">
       <span class="welcome">Hello, <strong>{{ userName }}</strong></span>

@@ -1,0 +1,52 @@
+<main class="commodities-page">
+  <nav class="topbar">
+    <a class="brand" routerLink="/stock"><div class="brand-mark">₹</div><div class="brand-copy"><span>Indian Stock Market</span><small>Designed by Vijay</small></div></a>
+    <div class="nav-links">
+      <a class="top-link" routerLink="/stock" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Stock Watch</a>
+      <a class="top-link" routerLink="/trending-stocks" routerLinkActive="active">Trending Stocks</a>
+      <a class="top-link" routerLink="/ipo-list" routerLinkActive="active">IPO List</a>
+      <a class="top-link" routerLink="/stock" [queryParams]="{ tab: 'portfolio' }" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Portfolio</a>
+      <a class="top-link" routerLink="/commodities" routerLinkActive="active">Commodities</a>
+    </div>
+    <div class="user-actions">
+      <span class="welcome">Hello, <strong>{{ userName }}</strong></span>
+      <button type="button" class="logout-button" (click)="logout()">Log out</button>
+    </div>
+  </nav>
+
+  <section class="content">
+    <header class="page-header">
+      <h1>Commodities</h1>
+      <p>Gold, silver, copper, and crude oil market data</p>
+    </header>
+
+    @if (loading) {
+      <div class="state"><mat-spinner diameter="44"></mat-spinner><p>Loading commodities...</p></div>
+    } @else if (error) {
+      <div class="state error"><span class="state-symbol">!</span><p>{{ error }}</p></div>
+    } @else if (sections.length) {
+      @for (section of sections; track $index) {
+        <section class="commodity-section">
+          <h2>{{ section.title }}</h2>
+          <div class="commodity-grid">
+            @for (item of section.items; track $index) {
+              <article class="commodity-card">
+                <h3>{{ itemTitle(item, $index) }}</h3>
+                <dl>
+                  @for (field of importantValues(item); track field.label) {
+                    <div class="commodity-field">
+                      <dt>{{ field.label }}</dt>
+                      <dd>{{ formatValue(field.value) }}</dd>
+                    </div>
+                  }
+                </dl>
+              </article>
+            }
+          </div>
+        </section>
+      }
+    } @else {
+      <div class="state"><p>No gold, silver, copper, or crude oil data is available right now.</p></div>
+    }
+  </section>
+</main>
