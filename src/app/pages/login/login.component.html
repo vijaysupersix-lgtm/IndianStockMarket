@@ -1,0 +1,39 @@
+<main class="login-page">
+  <section class="brand-panel">
+    <div class="brand-mark"><span>₹</span></div>
+    <div>
+      <p class="eyebrow">MARKET INTELLIGENCE</p>
+      <h1>Indian Stock<br />Market</h1>
+      <p class="brand-copy">Search live company information and market fundamentals.</p>
+    </div>
+  </section>
+
+  <section class="login-panel">
+    <mat-card class="login-card">
+      <mat-card-header>
+        <mat-card-title>Welcome back</mat-card-title>
+        <mat-card-subtitle>Enter your name to continue</mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <form [formGroup]="loginForm" (ngSubmit)="login()">
+          <mat-form-field appearance="outline">
+            <mat-label>Your name</mat-label>
+            <mat-icon matPrefix>person_outline</mat-icon>
+            <input matInput formControlName="name" placeholder="e.g. Aarav" autocomplete="name" />
+            @if (loginForm.controls.name.hasError('required')) {
+              <mat-error>Name is required</mat-error>
+            } @else if (loginForm.controls.name.hasError('minlength')) {
+              <mat-error>Enter at least 2 characters</mat-error>
+            }
+          </mat-form-field>
+
+          <button mat-flat-button color="primary" type="submit">
+            Continue
+            <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+          </button>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  </section>
+</main>

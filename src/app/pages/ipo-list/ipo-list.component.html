@@ -1,0 +1,67 @@
+<main class="ipo-page">
+  <nav class="topbar">
+    <a class="brand" routerLink="/stock"><div class="brand-mark">₹</div><span>Indian Stock Market</span></a>
+    <div class="nav-links">
+      <a class="top-link" routerLink="/stock" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Stock Watch</a>
+      <a class="top-link" routerLink="/trending-stocks" routerLinkActive="active">Trending Stocks</a>
+      <a class="top-link" routerLink="/ipo-list" routerLinkActive="active">IPO List</a>
+      <a class="top-link" routerLink="/stock" [queryParams]="{ tab: 'portfolio' }" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Portfolio</a>
+    </div>
+    <div class="user-actions">
+      <span class="welcome">Hello, <strong>{{ userName }}</strong></span>
+      <button type="button" class="logout-button" (click)="logout()">Log out</button>
+    </div>
+  </nav>
+
+  <section class="content">
+    @if (loading) {
+      <div class="state"><mat-spinner diameter="44"></mat-spinner><p>Loading IPO list...</p></div>
+    } @else if (error) {
+      <div class="state error"><span class="state-symbol">!</span><p>{{ error }}</p></div>
+    } @else if (sections.length) {
+      @for (section of sections; track section.key) {
+        <section class="ipo-section">
+          <header class="ipo-section-heading">
+            <button type="button" class="ipo-section-toggle" (click)="toggleSection(section.key)" [attr.aria-expanded]="!!openSections[section.key]" [attr.aria-label]="'Toggle ' + section.title">
+              <span class="ipo-arrow" [class.open]="openSections[section.key]" aria-hidden="true">&#8250;</span>
+            </button>
+            <h2>{{ section.title }} <span>{{ section.items.length }}</span></h2>
+          </header>
+          @if (openSections[section.key]) {
+            <div class="ipo-grid">
+              @for (item of section.items; track item.symbol || $index) {
+                <mat-card class="ipo-card">
+                  <div class="ipo-card-top">
+                    <div class="ipo-name">
+                      <strong>{{ item.name || 'IPO' }}</strong>
+                      <span>{{ item.symbol || '—' }}</span>
+                    </div>
+                    @if (item.is_sme) {
+                      <span class="status-badge sme">SME</span>
+                    } @else {
+                      <span class="status-badge">MAINBOARD</span>
+                    }
+                  </div>
+                  @if (item.additional_text) { <p class="ipo-status-text">{{ item.additional_text }}</p> }
+                  <div class="ipo-metrics">
+                    <div><span>Price Range</span><strong>{{ priceRange(item) }}</strong></div>
+                    <div><span>Issue Price</span><strong>{{ formatPrice(item.issue_price) }}</strong></div>
+                    <div><span>Bidding Opens</span><strong>{{ formatDate(item.bidding_start_date) }}</strong></div>
+                    <div><span>Bidding Closes</span><strong>{{ formatDate(item.bidding_end_date) }}</strong></div>
+                    <div><span>Listing Date</span><strong>{{ formatDate(item.listing_date) }}</strong></div>
+                    <div><span>Lot Size</span><strong>{{ item.lot_size || '—' }}</strong></div>
+                    <div><span>Listing Price</span><strong>{{ formatPrice(item.listing_price) }}</strong></div>
+                    <div><span>Listing Gains</span><strong [class.positive]="isPositive(item)" [class.negative-text]="item.listing_gains !== null && item.listing_gains !== undefined && item.listing_gains < 0">{{ listingGains(item) }}</strong></div>
+                  </div>
+                  @if (item.document_url) { <a class="document-link" [href]="item.document_url" target="_blank" rel="noopener noreferrer">View Document →</a> }
+                </mat-card>
+              }
+            </div>
+          }
+        </section>
+      }
+    } @else {
+      <div class="state"><p>No IPO information is available right now.</p></div>
+    }
+  </section>
+</main>

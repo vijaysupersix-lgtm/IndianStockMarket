@@ -1,0 +1,193 @@
+/* You can add global styles to this file, and also import other style files */
+
+@import url('https://fonts.googleapis.com/icon?family=Material+Icons');
+@import '@angular/material/prebuilt-themes/indigo-pink.css';
+
+:root {
+  --navy: #071e34;
+  --navy-2: #102a43;
+  --blue: #1463ff;
+  --surface: #f4f7fb;
+  --text: #132238;
+  --muted: #68768a;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  color: var(--text);
+  background: var(--surface);
+}
+button, input { font: inherit; }
+
+mat-icon {
+  font-family: 'Material Icons' !important;
+  font-weight: normal;
+  font-style: normal;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+
+.watchlist-action {
+  position: absolute !important;
+  top: auto !important;
+  right: 20px !important;
+  bottom: 12px !important;
+  left: auto !important;
+  min-width: 0 !important;
+  height: 34px;
+  padding: 0 12px !important;
+  border-radius: 8px;
+  color: #fff !important;
+  font-size: 12px;
+  background: var(--blue) !important;
+}
+
+.watchlist-section {
+  display: grid;
+  gap: 14px;
+  margin: 14px auto 0;
+  width: min(920px, 100%);
+}
+
+.purchase-form-card { padding: 18px; border-radius: 12px; }
+.purchase-form-card h3 { margin: 0 0 14px; }
+.purchase-form-card form { display: grid; grid-template-columns: repeat(3,minmax(150px,1fr)) auto; align-items: start; gap: 12px; }
+.purchase-form-card mat-form-field { width: 100%; }
+.purchase-form-actions { display: flex; gap: 6px; }
+
+.watchlist-heading {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.watchlist-heading h2 {
+  margin: 0;
+}
+
+.watchlist-heading h2 span {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.watchlist-toggle {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #edf4ff;
+  color: var(--blue);
+  cursor: pointer;
+}
+
+.watchlist-toggle .toggle-arrow {
+  display: inline-block;
+  font-size: 30px;
+  line-height: 30px;
+  transition: .18s;
+}
+
+.watchlist-toggle .toggle-arrow.open {
+  transform: rotate(90deg);
+}
+
+.corporate-toggle,.peer-companies-toggle,.shareholding-toggle,.watchlist-toggle,.stock-watch-toggle{width:44px;height:44px;display:grid;place-items:center;flex-shrink:0;border:0;border-radius:8px;background:#edf4ff;color:var(--blue);cursor:pointer}.corporate-toggle .toggle-arrow,.peer-companies-toggle .toggle-arrow,.shareholding-toggle .toggle-arrow,.watchlist-toggle .toggle-arrow,.stock-watch-toggle .toggle-arrow{display:inline-block;font-size:30px;line-height:30px;transition:.18s}.corporate-toggle .toggle-arrow.open,.peer-companies-toggle .toggle-arrow.open,.shareholding-toggle .toggle-arrow.open,.watchlist-toggle .toggle-arrow.open,.stock-watch-toggle .toggle-arrow.open{transform:rotate(90deg)}.stock-details-header .company-block{display:flex!important;align-items:center;gap:10px}.stock-details-header .company-block h2{white-space:nowrap}
+
+.watchlist-table-wrap { width:100%; max-height:360px; overflow-y:auto; overflow-x:hidden; border-radius:10px; background:#fff; }
+.watchlist-table { width:100%; table-layout:fixed; border-collapse:separate; border-spacing:0 3px; }
+.watchlist-table th { position:sticky; top:0; z-index:1; padding:7px 4px; background:#f2f6fc; color:var(--muted); font-size:10px; font-weight:700; text-align:center; white-space:normal; overflow-wrap:anywhere; }
+.watchlist-table td { padding:6px 4px; font-size:11px; text-align:center; vertical-align:middle; white-space:normal; overflow-wrap:anywhere; }
+.watchlist-table th:nth-child(1),.watchlist-table td:nth-child(1) { width:20%; text-align:left; }
+.watchlist-table th:nth-child(2),.watchlist-table td:nth-child(2) { width:9%; }
+.watchlist-table th:nth-child(3),.watchlist-table td:nth-child(3) { width:9%; }
+.watchlist-table th:nth-child(4),.watchlist-table td:nth-child(4) { width:6%; }
+.watchlist-table th:nth-child(5),.watchlist-table td:nth-child(5) { width:10%; }
+.watchlist-table th:nth-child(6),.watchlist-table td:nth-child(6) { width:13%; }
+.watchlist-table th:nth-child(7),.watchlist-table td:nth-child(7) { width:13%; }
+.watchlist-table th:nth-child(8),.watchlist-table td:nth-child(8) { width:7%; }
+.watchlist-table th:nth-child(9),.watchlist-table td:nth-child(9) { width:13%; }
+.watchlist-table .watchlist-bold { font-weight:700; }
+.watchlist-table .watchlist-bold small { font-weight:700; }
+.watchlist-stock.watchlist-stock-bold span,.watchlist-stock.watchlist-stock-bold small { font-weight:700; }
+.watchlist-stock .watchlist-name { color:#1463ff; font-size:14px; letter-spacing:.01em; }
+.watchlist-stock:hover .watchlist-name { color:#0b2440; text-decoration:underline; text-underline-offset:2px; }
+.watchlist-table td small { display:block; margin-top:3px; color:var(--muted); font-size:11px; }
+.watchlist-table .watchlist-primary { border:1px solid #cbd7e8; border-radius:6px; background:#f7f9fc; font-weight:400; }
+.watchlist-table .watchlist-primary.buy-price-profit { background:#e0f4e8; border-color:#76c99c; }
+.watchlist-table .watchlist-primary.buy-price-loss { background:#fde7e7; border-color:#e7a0a0; }
+.watchlist-table .days-invested-over { background:#fde7e7; border-color:#e7a0a0; color:#b42318; }
+.watchlist-table .days-invested-within { background:#e0f4e8; border-color:#76c99c; color:#087a55; }
+.watchlist-table td:last-child { padding:2px; }
+.watchlist-actions-cell { white-space:nowrap!important; text-align:center; }
+.watchlist-actions-cell .watchlist-edit-button { min-width:36px; padding:0 4px; color:var(--blue); font-size:11px; }
+.watchlist-table td:last-child .mat-mdc-icon-button,.watchlist-table td:last-child .mat-mdc-button-touch-target { width:30px; height:30px; min-width:30px; }
+.watchlist-primary small { display:block; margin-top:3px; font-weight:400; }
+.current-value { color:#087a55; text-decoration:underline; text-underline-offset:3px; }
+.current-value.negative-text { color:#b42318!important; }
+.invested-value { color:var(--muted)!important; text-decoration:none; }
+.positive-text { color: #087a55 !important; }
+
+.watchlist-stock {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.watchlist-stock span,.watchlist-stock small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight:400;
+}
+
+.watchlist-empty {
+  padding: 18px;
+  color: var(--muted);
+}
+
+.negative-text {
+  color: #b42318 !important;
+}
+
+@media (max-width: 760px) {
+  .watchlist-table-wrap { max-height:390px; }
+  .watchlist-table th { padding:6px 2px; font-size:9px; }
+  .watchlist-table td { padding:5px 2px; font-size:10px; }
+  .watchlist-table th:nth-child(1),.watchlist-table td:nth-child(1) { width:20%; text-align:left; }
+  .watchlist-table th:nth-child(2),.watchlist-table td:nth-child(2) { width:9%; }
+  .watchlist-table th:nth-child(3),.watchlist-table td:nth-child(3) { width:9%; }
+  .watchlist-table th:nth-child(4),.watchlist-table td:nth-child(4) { width:6%; }
+  .watchlist-table th:nth-child(5),.watchlist-table td:nth-child(5) { width:10%; }
+  .watchlist-table th:nth-child(6),.watchlist-table td:nth-child(6) { width:13%; }
+  .watchlist-table th:nth-child(7),.watchlist-table td:nth-child(7) { width:13%; }
+  .watchlist-table th:nth-child(8),.watchlist-table td:nth-child(8) { width:7%; }
+  .watchlist-table th:nth-child(9),.watchlist-table td:nth-child(9) { width:13%; }
+  .purchase-form-card form { grid-template-columns: 1fr; }
+  .purchase-form-actions { justify-content: flex-start; }
+  .watchlist-action {
+    position: absolute !important;
+    right: 12px !important;
+    bottom: 12px !important;
+  }
+  .watchlist-section{width:100%;}
+}
+
+.portfolio-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px}.portfolio-summary-card{display:grid;gap:6px;padding:12px 14px;border:1px solid #dce5f1;border-radius:10px;background:#fff}.portfolio-summary-card span{color:var(--muted);font-size:11px;font-weight:700}.portfolio-summary-card strong{color:#17324d;font-size:18px;font-weight:800}.portfolio-summary-card.positive strong{color:#087a55}.portfolio-summary-card.negative strong{color:#b42318}@media(max-width:560px){.portfolio-summary{grid-template-columns:1fr}.portfolio-summary-card{padding:10px 12px}.portfolio-summary-card strong{font-size:16px}}

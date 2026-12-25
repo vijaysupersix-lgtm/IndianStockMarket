@@ -1,0 +1,214 @@
+<main class="stock-page">
+  <nav class="topbar">
+    <div class="brand"><div class="brand-mark">₹</div><span>Indian Stock Market</span></div>
+    <div class="nav-links">
+      <a class="top-link" routerLink="/stock" (click)="showStockWatch()" [class.active]="!watchlistPanelOpen">Stock Watch</a>
+      <a class="top-link" routerLink="/trending-stocks">Trending Stocks</a>
+      <a class="top-link" routerLink="/ipo-list">IPO List</a>
+      <a class="top-link" href="#watchlist" (click)="$event.preventDefault(); openPortfolio()" [class.active]="watchlistPanelOpen" [attr.aria-expanded]="watchlistPanelOpen">Portfolio ({{ watchlistStocks.length }})</a>
+    </div>
+    <div class="user-actions">
+      <span class="welcome">Hello, <strong>{{ userName }}</strong></span>
+      <button mat-icon-button aria-label="Log out" (click)="logout()"><span aria-hidden="true">↪</span></button>
+    </div>
+  </nav>
+
+  <section class="content">
+    @if (!watchlistPanelOpen) {
+      <header class="search-header">
+      </header>
+
+      <mat-card class="search-card">
+        <form [formGroup]="stockForm" (ngSubmit)="search()">
+          <mat-form-field appearance="outline">
+            <mat-label>Stock name or symbol</mat-label>
+            <input matInput formControlName="name" placeholder="Example: Reliance, TCS, HDFC Bank" />
+            @if (stockForm.controls.name.hasError('required')) {
+              <mat-error>Stock name is required</mat-error>
+            } @else if (stockForm.controls.name.hasError('minlength')) {
+              <mat-error>Please enter at least 2 characters</mat-error>
+            }
+          </mat-form-field>
+          <button mat-flat-button color="primary" type="submit" [disabled]="loading">
+            @if (loading) { Searching... } @else { Submit <span class="button-arrow" aria-hidden="true">→</span> }
+          </button>
+        </form>
+      </mat-card>
+    }
+
+    @if (watchlistPanelOpen) {
+      <section class="watchlist-section" id="watchlist">
+        @if (watchlistStocks.length) {
+          <div class="portfolio-summary">
+            <article class="portfolio-summary-card"><span>Current Market Value</span><strong>{{ formatPrice(portfolioCurrentValue) }}</strong></article>
+            <article class="portfolio-summary-card"><span>Total Invested Value</span><strong>{{ formatPrice(portfolioInvestedValue) }}</strong></article>
+            <article class="portfolio-summary-card" [class.positive]="portfolioGainLoss > 0" [class.negative]="portfolioGainLoss < 0"><span>Total Gain / Loss</span><strong>{{ formatProfitLoss(portfolioGainLoss) }}</strong></article>
+          </div>
+        } @if (watchlistTableOpen) {
+          @if (watchlistStocks.length) {
+            <div class="watchlist-table-wrap">
+              <table class="watchlist-table">
+                <thead><tr>
+                  <th><button type="button" class="watchlist-sort-button" (click)="sortWatchlist('stock')">Stock <span class="sort-indicator">{{ watchlistSortColumn === 'stock' ? (watchlistSortDirection === 'asc' ? '▲' : '▼') : '↕' }}</span></button></th>
+                  <th><button type="button" class="watchlist-sort-button" (click)="sortWatchlist('cmp')">CMP <span class="sort-indicator">{{ watchlistSortColumn === 'cmp' ? (watchlistSortDirection === 'asc' ? '▲' : '▼') : '↕' }}</span></button></th>
+                  <th><button type="button" class="watchlist-sort-button" (click)="sortWatchlist('buyPrice')">Buy Price <span class="sort-indicator">{{ watchlistSortColumn === 'buyPrice' ? (watchlistSortDirection === 'asc' ? '▲' : '▼') : '↕' }}</span></button></th>
+                  <th><button type="button" class="watchlist-sort-button" (click)="sortWatchlist('quantity')">Qty <span class="sort-indicator">{{ watchlistSortColumn === 'quantity' ? (watchlistSortDirection === 'asc' ? '▲' : '▼') : '↕' }}</span></button></th>
+                  <th><button type="button" class="watchlist-sort-button" (click)="sortWatchlist('buyDate')">Buy Date <span class="sort-indicator">{{ watchlistSortColumn === 'buyDate' ? (watchlistSortDirection === 'asc' ? '▲' : '▼') : '↕' }}</span></button></th>
+                  <th><button type="button" class="watchlist-sort-button" (click)="sortWatchlist('gainLoss')">Gain / Loss <span class="sort-indicator">{{ watchlistSortColumn === 'gainLoss' ? (watchlistSortDirection === 'asc' ? '▲' : '▼') : '↕' }}</span></button></th>
+                  <th><button type="button" class="watchlist-sort-button" (click)="sortWatchlist('value')">Value <span class="sort-indicator">{{ watchlistSortColumn === 'value' ? (watchlistSortDirection === 'asc' ? '▲' : '▼') : '↕' }}</span></button></th>
+                  <th><button type="button" class="watchlist-sort-button" (click)="sortWatchlist('days')">Days <span class="sort-indicator">{{ watchlistSortColumn === 'days' ? (watchlistSortDirection === 'asc' ? '▲' : '▼') : '↕' }}</span></button></th>
+                  <th>Action</th>
+                </tr></thead>
+                <tbody>
+                  @for (saved of sortedWatchlistStocks; track saved.key) {
+                    <tr>
+                      <td><button type="button" class="watchlist-stock watchlist-stock-bold" (click)="openWatchlistStock(saved)"><span class="watchlist-name">{{ saved.name }}</span><small>{{ saved.symbol }}</small></button></td>
+                      <td class="watchlist-primary watchlist-bold"><span>{{ formatPrice(saved.price) }}</span><small class="watchlist-cmp-change" [class.positive-text]="+saved.percentChange > 0" [class.negative-text]="+saved.percentChange < 0">{{ formatPercent(saved.percentChange) }}</small></td>
+                      <td class="watchlist-primary watchlist-bold" [class.buy-price-profit]="currentPriceAboveBuy(saved)" [class.buy-price-loss]="currentPriceAtOrBelowBuy(saved)">{{ formatPrice(saved.purchasePrice) }}</td>
+                      <td class="watchlist-primary watchlist-bold">{{ saved.quantity || '—' }}</td>
+                      <td class="watchlist-primary watchlist-bold">{{ formatPurchaseDate(saved.purchaseDate) }}</td>
+                      <td class="watchlist-primary watchlist-bold" [class.negative-text]="isLoss(saved)" [class.positive-text]="isGain(saved)"><span>{{ formatProfitLoss(profitLossAmount(saved)) }}</span><small>{{ profitLossPercent(saved) === null ? '—' : formatPercent(profitLossPercent(saved)) }}</small></td>
+                      <td class="watchlist-primary watchlist-bold"><span class="current-value" [class.negative-text]="isLoss(saved)" [class.positive-text]="isGain(saved)">{{ formatPrice(currentMarketValue(saved)) }}</span><small class="invested-value">{{ formatPrice(investedValue(saved)) }}</small></td>
+                      <td class="watchlist-primary" [class.days-invested-over]="daysInvested(saved) !== null && daysInvested(saved)! > 31" [class.days-invested-within]="daysInvested(saved) !== null && daysInvested(saved)! <= 31">{{ daysInvested(saved) === null ? '—' : daysInvested(saved) }}</td>
+                      <td class="watchlist-actions-cell"><button mat-button type="button" class="watchlist-edit-button" (click)="editWatchlistStock(saved)">Edit</button><button mat-icon-button type="button" aria-label="Remove from portfolio" (click)="removeFromWatchlist(saved.key)"><span aria-hidden="true">×</span></button></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <mat-card class="watchlist-empty">No stocks saved yet. Add stocks to your portfolio.</mat-card>
+          }
+        }
+      </section>
+    } @else {
+      @if (!watchlistPanelOpen && loading) {
+        <div class="state loading"><mat-spinner diameter="44"></mat-spinner><p>Loading stock details...</p></div>
+      } @else if (!watchlistPanelOpen && error) {
+        <div class="state error"><span class="state-symbol" aria-hidden="true">!</span><p>{{ error }}</p></div>
+      } @else if (!watchlistPanelOpen && stock) {
+        <section class="results">
+          <mat-card class="stock-details-box">
+            <div class="stock-details-header">
+              <div class="company-block">
+                <button type="button" class="stock-watch-toggle" (click)="toggleStockDetails()" [attr.aria-expanded]="stockDetailsOpen" aria-label="Toggle stock watch details">
+                  <span class="toggle-arrow" [class.open]="stockDetailsOpen" aria-hidden="true">&#8250;</span>
+                </button>
+                <h2>{{ companyName }}</h2>
+              </div>
+              @if (details.date) {
+                <div class="stock-updated">Last updated: {{ details.date }}{{ details.time ? ' at ' + details.time : '' }}</div>
+              }
+              <div class="price-block">
+                <div class="price-row">
+                  <span class="price">{{ formatPrice(details.price || details.close) }}</span>
+                  @if (details.percentChange !== undefined && details.percentChange !== null && details.percentChange !== '') {
+                    <span class="change" [class.negative]="details.percentChange.toString().startsWith('-')">{{ formatPercent(details.percentChange) }}</span>
+                  }
+                </div>
+                @if (stockDetailsOpen) {
+                  <button mat-flat-button type="button" class="watchlist-action" (click)="toggleWatchlist()" [attr.aria-label]="isInWatchlist() ? 'Edit Portfolio purchase details' : 'Add to Portfolio'">
+                    {{ isInWatchlist() ? 'Edit Buy Details' : 'Add to Portfolio' }}
+                  </button>
+                }
+              </div>
+            </div>
+
+            @if (stockDetailsOpen) {
+              <div class="stock-detail-grid">
+                <div class="stock-detail"><span>Previous Closing Price</span><strong>{{ formatPrice(details.close) }}</strong></div>
+                <div class="stock-detail"><span>Day High</span><strong>{{ formatPrice(details.high) }}</strong></div>
+                <div class="stock-detail"><span>Day Low</span><strong>{{ formatPrice(details.low) }}</strong></div>
+                <div class="stock-detail"><span>Market Capitalization</span><strong>{{ formatMarketCap(details.marketCap) }}</strong></div>
+                <div class="stock-detail"><span>52-Week High</span><strong>{{ formatPrice(details.yhigh) }}</strong></div>
+                <div class="stock-detail"><span>52-Week Low</span><strong>{{ formatPrice(details.ylow) }}</strong></div>
+                <div class="stock-detail"><span>P/E Ratio</span><strong>{{ stockPeRatio }}</strong></div>
+                <div class="stock-detail"><span>Year-to-Date Change</span><strong>{{ formatPercent(details.priceYTDPricePercentChange) }}</strong></div>
+                <div class="stock-detail"><span>Dividend Yield</span><strong>{{ formatPercent(details.currentDividendYieldCommonStockPrimaryIssueLTM) }}</strong></div>
+                <div class="stock-detail"><span>EPS</span><strong>{{ stockEps }}</strong></div>
+                <div class="stock-detail"><span>Industry</span><strong>{{ industryName }}</strong></div>
+                <div class="stock-detail"><span>Book Value Per Share</span><strong>{{ formatPeerMetric(stockBookValue) }}</strong></div>
+              </div>
+            }
+
+          </mat-card>
+
+          @if (showPurchaseForm) {
+            <mat-card class="purchase-form-card">
+              <h3>{{ isInWatchlist() ? 'Edit portfolio purchase details' : 'Add to Portfolio' }}</h3>
+              <form [formGroup]="purchaseForm" (ngSubmit)="saveWatchlistPurchase()">
+                <mat-form-field appearance="outline">
+                  <mat-label>Buy price (₹)</mat-label>
+                  <input matInput type="number" min="0.01" step="0.01" formControlName="purchasePrice" />
+                  @if (purchaseForm.controls.purchasePrice.hasError('required')) { <mat-error>Buy price is required</mat-error> }
+                  @else if (purchaseForm.controls.purchasePrice.hasError('min')) { <mat-error>Buy price must be greater than zero</mat-error> }
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Purchase date</mat-label>
+                  <input matInput type="date" formControlName="purchaseDate" />
+                  @if (purchaseForm.controls.purchaseDate.hasError('required')) { <mat-error>Purchase date is required</mat-error> }
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Quantity</mat-label>
+                  <input matInput type="number" min="1" step="1" formControlName="quantity" />
+                  @if (purchaseForm.controls.quantity.hasError('required')) { <mat-error>Quantity is required</mat-error> }
+                  @else if (purchaseForm.controls.quantity.hasError('min')) { <mat-error>Quantity must be at least 1</mat-error> }
+                </mat-form-field>
+                <div class="purchase-form-actions">
+                  <button mat-flat-button color="primary" type="submit">Save</button>
+                  <button mat-button type="button" (click)="cancelWatchlistPurchase()">Cancel</button>
+                </div>
+              </form>
+            </mat-card>
+          }
+
+          @if (corporateSections.length) {
+            <section class="corporate-actions">
+              <div class="corporate-heading"><button type="button" class="corporate-toggle" (click)="toggleCorporateActions()" [attr.aria-expanded]="corporateActionsOpen"><span class="toggle-arrow" [class.open]="corporateActionsOpen" aria-hidden="true">&#8250;</span></button><div><h2>Corporate Actions</h2></div></div>
+              @if (corporateActionsOpen) {
+                <div class="corporate-content">
+                  @for (section of corporateSections; track section.key) {
+                    <mat-card class="corporate-card"><h3>{{ section.title }}</h3><div class="corporate-table-wrap"><table class="corporate-table"><thead><tr>@for (heading of section.header; track $index) { <th>{{ heading }}</th> }</tr></thead><tbody>@for (row of section.data; track $index) { <tr>@for (cell of row; track $index) { <td>{{ cell }}</td> }</tr> }</tbody></table></div></mat-card>
+                  }
+                </div>
+              }
+            </section>
+          }
+
+          @if (peerCompanies.length) {
+            <section class="peer-companies">
+              <div class="peer-companies-heading"><button type="button" class="peer-companies-toggle" (click)="togglePeerCompanies()" [attr.aria-expanded]="peerCompaniesOpen"><span class="toggle-arrow" [class.open]="peerCompaniesOpen" aria-hidden="true">&#8250;</span></button><div><h2>Similar Company List Compare with <span class="peer-stock-name">{{ companyName }}</span> <span class="peer-stock-price">{{ formatPrice(details.price || details.close) }}</span></h2></div></div>
+              @if (peerCompaniesOpen) {
+                <div class="peer-companies-content"><mat-card class="peer-companies-card"><div class="peer-table-wrap"><table class="peer-table"><thead><tr><th>Company</th><th>CMP</th><th>52-Week High / Low</th><th>P/E</th><th>EPS</th><th>Change</th><th>Market Cap</th></tr></thead><tbody>@for (peer of peerCompanies; track peer.symbol) { <tr><td><button type="button" class="peer-company-link" (click)="openPeerCompany(peer)">{{ peer.name }}</button></td><td>{{ formatPrice(peer.price) }}</td><td><span>{{ formatPrice(peer.weekHigh) }}</span><small class="peer-week-low">{{ formatPrice(peer.weekLow) }}</small></td><td>{{ formatPeerMetric(peer.pe) }}</td><td>{{ formatPeerMetric(peer.eps) }}</td><td [class.positive-text]="peer.percentChange !== null && peer.percentChange !== undefined && +peer.percentChange > 0" [class.negative-text]="peer.percentChange !== null && peer.percentChange !== undefined && +peer.percentChange < 0">{{ formatPercent(peer.percentChange) }}</td><td>{{ formatLakhCrore(peer.marketCap) }}</td></tr> }</tbody></table></div></mat-card></div>
+              }
+            </section>
+          }
+
+          @if (shareholdingSections.length) {
+            <section class="shareholding-pattern">
+              <div class="shareholding-heading"><button type="button" class="shareholding-toggle" (click)="toggleShareholding()" [attr.aria-expanded]="shareholdingOpen"><span class="toggle-arrow" [class.open]="shareholdingOpen" aria-hidden="true">&#8250;</span></button><div><h2>Shareholding Pattern</h2></div></div>
+              @if (shareholdingOpen) {
+                <div class="shareholding-content">
+                  @for (section of shareholdingSections; track section.title) {
+                    <mat-card class="shareholding-card">
+                      <div class="shareholding-table-wrap">
+                        <table class="shareholding-table">
+                          <thead><tr><th>Category</th>@for (date of section.dates; track date) { <th>{{ formatPurchaseDate(date) }}</th> }</tr></thead>
+                          <tbody>
+                            @for (row of section.rows; track row.name) {
+                              <tr><td>{{ row.name }}</td>@for (date of section.dates; track date) { <td>{{ row.values[date] === undefined || row.values[date] === null ? '—' : formatShareholdingPercent(row.values[date]) }}</td> }</tr>
+                            }
+                          </tbody>
+                        </table>
+                      </div>
+                    </mat-card>
+                  }
+                </div>
+              }
+            </section>
+          }
+        </section>
+      }
+    }
+  </section>
+</main>

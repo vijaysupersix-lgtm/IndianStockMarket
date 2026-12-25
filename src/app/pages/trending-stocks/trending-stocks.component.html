@@ -1,0 +1,63 @@
+<main class="trending-page">
+  <nav class="topbar">
+    <a class="brand" routerLink="/stock"><div class="brand-mark">₹</div><span>Indian Stock Market</span></a>
+    <div class="nav-links">
+      <a class="top-link" routerLink="/stock" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Stock Watch</a>
+      <a class="top-link" routerLink="/trending-stocks" routerLinkActive="active">Trending Stocks</a>
+      <a class="top-link" routerLink="/ipo-list" routerLinkActive="active">IPO List</a>
+      <a class="top-link" routerLink="/stock" [queryParams]="{ tab: 'portfolio' }" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Portfolio</a>
+    </div>
+    <div class="user-actions">
+      <span class="welcome">Hello, <strong>{{ userName }}</strong></span>
+      <button type="button" class="logout-button" (click)="logout()">Log out</button>
+    </div>
+  </nav>
+
+  <section class="content">
+    <header class="page-header">
+      <h1>Trending Stocks</h1>
+    </header>
+
+    @if (loading) {
+      <div class="state"><mat-spinner diameter="44"></mat-spinner><p>Loading trending stocks...</p></div>
+    } @else if (error) {
+      <div class="state error"><span class="state-symbol">!</span><p>{{ error }}</p></div>
+    } @else if (sections.length) {
+      @for (section of sections; track section.title) {
+        <section class="trend-section">
+          <header class="trend-section-heading">
+            <button type="button" class="trend-section-toggle" (click)="toggleSection(section.title)" [attr.aria-expanded]="!!openSections[section.title]" [attr.aria-label]="'Toggle ' + section.title">
+              <span class="trend-arrow" aria-hidden="true">{{ openSections[section.title] ? '←' : '→' }}</span>
+            </button>
+            <h2>{{ section.title }}</h2>
+          </header>
+          @if (openSections[section.title]) {
+            <div class="stocks-grid">
+              @for (item of section.items; track $index) {
+                <mat-card class="stock-card">
+                  <div class="stock-card-top">
+                    <div class="stock-name">
+                      <strong>{{ name(item) }}</strong>
+                      <span>{{ symbol(item) }}</span>
+                    </div>
+                    <span class="change" [class.negative]="isNegative(item)">{{ change(item) }}</span>
+                  </div>
+                  <div class="stock-metrics">
+                    <div><span>Today Low</span><strong>{{ metricPrice(item, ['low', 'dayLow', 'todayLow', 'low_price']) }}</strong></div>
+                    <div><span>Today High</span><strong>{{ metricPrice(item, ['high', 'dayHigh', 'todayHigh', 'high_price']) }}</strong></div>
+                    <div><span>52-Week Low</span><strong>{{ metricPrice(item, ['year_low', 'ylow', 'yearLow', 'week52Low', 'fiftyTwoWeekLow']) }}</strong></div>
+                    <div><span>52-Week High</span><strong>{{ metricPrice(item, ['year_high', 'yhigh', 'yearHigh', 'week52High', 'fiftyTwoWeekHigh']) }}</strong></div>
+                    <div><span>CMP</span><strong>{{ price(item) }}</strong></div>
+                    <div><span>Overall Rating</span><strong class="rating">{{ rating(item) }}</strong></div>
+                  </div>
+                </mat-card>
+              }
+            </div>
+          }
+        </section>
+      }
+    } @else {
+      <div class="state"><p>No trending stocks are available right now.</p></div>
+    }
+  </section>
+</main>

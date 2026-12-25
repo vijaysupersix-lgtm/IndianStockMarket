@@ -1,0 +1,15 @@
+:host { display: block; min-height: 100%; }
+.login-page { min-height: 100vh; display: grid; grid-template-columns: minmax(340px, 1fr) minmax(420px, 1fr); }
+.brand-panel { background: radial-gradient(circle at 20% 15%, #194b76 0, transparent 28%), linear-gradient(145deg, #071e34 0%, #0d2d4b 100%); color: white; display: flex; flex-direction: column; justify-content: space-between; padding: 48px clamp(32px, 7vw, 96px); }
+.brand-mark { width: 58px; height: 58px; display: grid; place-items: center; border-radius: 16px; background: #1463ff; font-size: 30px; font-weight: 700; }
+.brand-panel h1 { margin: 12px 0 20px; font-size: clamp(48px, 6vw, 78px); line-height: 0.98; letter-spacing: -4px; }
+.eyebrow { color: #86b2ff; font-size: 12px; font-weight: 800; letter-spacing: 2px; }
+.brand-copy { max-width: 440px; color: #b9c8d8; font-size: 18px; line-height: 1.6; }
+.login-panel { display: grid; place-items: center; background: #f4f7fb; padding: 32px; }
+.login-card { width: min(440px, 100%); padding: 28px; border-radius: 20px; box-shadow: 0 24px 70px rgba(20, 42, 74, .12) !important; }
+mat-card-title { font-size: 30px !important; font-weight: 750 !important; }
+mat-card-subtitle { margin: 8px 0 24px; color: var(--muted); }
+form { display: grid; gap: 12px; }
+mat-form-field { width: 100%; }
+button { height: 52px; border-radius: 10px !important; }
+@media (max-width: 820px) { .login-page { grid-template-columns: 1fr; } .brand-panel { min-height: 260px; padding: 28px; } .brand-panel h1 { font-size: 46px; letter-spacing: -2px; } .brand-copy { display: none; } .login-panel { min-height: calc(100vh - 260px); } }
